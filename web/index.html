@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AirPiano｜空氣鋼琴</title>
+<style>:root{font-family:"Microsoft JhengHei",system-ui;color:#f8fafc;background:#080c18}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 14px;background:radial-gradient(circle at top,#312e81,#111827 48%,#070b14)}main{max-width:980px;margin:auto}header,.card{text-align:center}h1{font-size:clamp(2.3rem,8vw,4.8rem);margin:0;letter-spacing:.12em}header p{color:#c4b5fd}.card{background:#111827e8;border:1px solid #334155;border-radius:24px;padding:20px;margin:14px 0;box-shadow:0 18px 50px #0006}.toolbar,.modes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}button{border:1px solid #818cf8;border-radius:12px;background:#312e81;color:#fff;padding:11px 18px;font:inherit;cursor:pointer}button:disabled{opacity:.4}.status{color:#a5b4fc;min-height:1.5em}.reading{font-size:clamp(2.2rem,8vw,5rem);font-weight:800;margin:10px}.now{color:#fbbf24}.hint{font-size:1.15rem;min-height:1.6em}.progress{color:#cbd5e1;min-height:1.4em}.keys{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:24px 0 16px}.key{height:150px;background:#f8fafc;color:#172033;border-radius:9px 9px 15px 15px;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 2px;transition:.12s}.key b{font-size:1.1rem}.key small{color:#64748b;margin-top:7px}.key.active{background:#fbbf24;transform:translateY(-8px);box-shadow:0 10px 28px #fbbf2466}.key.target{outline:5px solid #a78bfa;outline-offset:-6px}input[type=range]{width:min(650px,100%);accent-color:#a78bfa}.warning{color:#fde68a;font-size:.9rem;line-height:1.7}@media(max-width:600px){.card{padding:15px 7px}.keys{gap:3px}.key{height:112px}.key b{font-size:.8rem}.key small{font-size:.62rem}}</style>
+<style>
+  .ruler { width: min(650px, 100%); margin: 12px auto 20px; padding: 16px clamp(12px, 4vw, 24px); background: #0b1223; border: 1px solid #334155; border-radius: 16px; text-align: left; }
+  .ruler h2 { margin: 0; font-size: 1rem; }
+  .ruler-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0 14px; color: #cbd5e1; font-size: .85rem; }
+  .ruler-legend span::before { content: ""; display: inline-block; width: .7em; height: .7em; margin-right: .45em; border-radius: 2px; background: #fbbf24; }
+  .ruler-legend .target-legend::before { background: #a78bfa; }
+  .ruler-scale { position: relative; margin: 0 9px; padding-bottom: 24px; }
+  .ruler-track { position: relative; height: 18px; border-radius: 5px; background: #233048; }
+  .ruler-zones { position: absolute; inset: 0 auto 0 0; width: 88.8889%; border-radius: 5px 0 0 5px; background: repeating-linear-gradient(to right, #3b4b66 0, #3b4b66 calc(12.5% - 1px), #0b1223 calc(12.5% - 1px), #0b1223 12.5%); }
+  .ruler-target { position: absolute; inset-block: -2px; border: 2px solid #c4b5fd; border-radius: 3px; background: #a78bfa99; }
+  .ruler-marker { position: absolute; top: 50%; width: 13px; height: 23px; transform: translate(-50%, -50%); border: 2px solid #0b1223; border-radius: 6px; background: #fbbf24; transition: left 80ms linear; }
+  .ruler-tick { position: absolute; top: 24px; transform: translateX(-50%); color: #cbd5e1; font-size: .75rem; font-variant-numeric: tabular-nums; }
+  .ruler-direction { min-height: 1.5em; margin: 8px 0 0; color: #e2e8f0; font-size: .9rem; }
+  @media (prefers-reduced-motion: reduce) { .ruler-marker { transition: none; } }
+</style>
+</head>
+<body><main><header><h1>AIR PIANO</h1><p>用手掌的遠近，演奏八個音階</p></header><section class="card"><div class="toolbar"><button id="connect">連接 AMB82mini</button><button id="disconnect" disabled>中斷連線</button><button id="reset">重新開始</button></div><p id="status" class="status">請使用 Chrome 或 Edge，按下「連接」並選擇 AMB82mini 的序列埠</p><div class="modes"><label><input type="radio" name="mode" value="free" checked> 自由演奏</label><label><input type="radio" name="mode" value="lesson"> 小星星跟彈</label></div></section>
+<section class="card">
+  <div id="reading" class="reading">—</div>
+  <div class="ruler" aria-labelledby="ruler-title">
+    <h2 id="ruler-title">即時距離尺（cm）</h2>
+    <div class="ruler-legend" aria-hidden="true"><span>手掌位置</span><span id="ruler-legend-target" class="target-legend" hidden>目標音區間</span></div>
+    <div class="ruler-scale" aria-hidden="true">
+      <div class="ruler-track">
+        <div class="ruler-zones"></div>
+        <div id="ruler-target" class="ruler-target" hidden></div>
+        <div id="ruler-marker" class="ruler-marker" hidden></div>
+      </div>
+    </div>
+    <p id="ruler-direction" class="ruler-direction" aria-live="polite"></p>
+  </div>
+  <div id="hint" class="hint"></div><div id="progress" class="progress"></div><div id="keys" class="keys"></div><label for="sim">模擬距離：<span id="simValue">50</span> cm</label><br><input id="sim" type="range" min="5" max="55" value="50"><p class="warning">接線：HC-SR04 VCC→5V、GND→GND、TRIG→D2；ECHO 必須先用 1kΩ＋2kΩ 分壓到 3.3V，再接 D1。</p></section></main>
+<script src="piano.js"></script></body></html>
